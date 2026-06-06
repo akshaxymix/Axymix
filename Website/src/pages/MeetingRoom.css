@@ -1,0 +1,51 @@
+.mr-room {
+  height: 100vh;
+  background: #111;
+}
+
+.mr-ended {
+  min-height: 100vh;
+  background: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mr-ended-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  padding: 48px 40px;
+  text-align: center;
+  max-width: 360px;
+  width: 100%;
+}
+
+.mr-ended-card h2 {
+  font-size: 22px;
+  color: #f1f5f9;
+  margin: 0 0 10px;
+}
+
+.mr-ended-card p {
+  color: #94a3b8;
+  font-size: 14px;
+  margin: 0 0 28px;
+}
+
+.mr-close-btn {
+  padding: 11px 28px;
+  background: #6366f1;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mr-close-btn:hover { opacity: 0.85; }
+
+@media (max-width: 480px) {
+  .mr-ended-card { padding: 28px 20px; }
+  .mr-close-btn { min-height: 48px; width: 100%; }
+}

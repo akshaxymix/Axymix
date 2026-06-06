@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-build:
+    name: Lint & Build Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Install gateway dependencies
+        working-directory: services/gateway
+        run: npm ci
+
+      - name: Install Website dependencies
+        working-directory: Website
+        run: npm ci
+
+      - name: Build React app (catch build errors)
+        working-directory: Website
+        run: npm run build
+        env:
+          VITE_API_URL: ''
+
+      - name: Verify gateway starts without crashing
+        working-directory: services/gateway
+        run: |
+          # Start with minimal env — just enough for config.js not to throw
+          export DATABASE_URL=postgresql://test:test@localhost:5432/test
+          export JWT_SECRET=ci_test_jwt_secret_32chars_minimum
+          export REFRESH_TOKEN_SECRET=ci_test_refresh_secret_32chars_min
+          export INTERNAL_SERVICE_SECRET=ci_test_internal_secret
+          # Quick syntax check — node -e require doesn't start the server
+          node -e "require('./src/config'); console.log('Config OK')"

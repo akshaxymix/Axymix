@@ -1,0 +1,35 @@
+{
+  "name": "axymix-platform",
+  "version": "1.0.0",
+  "description": "Axymix - Multi-Service Platform with Microservices Architecture",
+  "private": true,
+  "workspaces": [
+    "Website",
+    "services/*",
+    "shared/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev --workspace=Website\" \"npm run dev --workspace=gateway\" \"npm run dev --workspace=logistics-service\"",
+    "build": "npm run build --workspaces",
+    "start": "concurrently \"npm run start --workspace=Website\" \"npm run start --workspace=gateway\" \"npm run start --workspace=logistics-service\"",
+    "docker:build": "docker-compose build",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:prod": "docker compose -f docker-compose.prod.yml up -d",
+    "migrate": "node database/migrate.js up",
+    "migrate:down": "node database/migrate.js down"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.7.0",
+    "concurrently": "^8.2.2",
+    "vite": "^6.4.2"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "dependencies": {
+    "node-pg-migrate": "^7.9.1",
+    "pg": "^8.20.0"
+  }
+}

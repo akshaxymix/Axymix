@@ -1,0 +1,100 @@
+name: Build & Deploy
+
+on:
+  push:
+    branches: [main]
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_OWNER: akshaxymix
+
+jobs:
+  build-and-push:
+    name: Build Docker images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build & push gateway
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./services/gateway/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_OWNER }}/axymix-gateway:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build & push logistics-service
+        uses: docker/build-push-action@v5
+        with:
+          context: ./services/logistics-service
+          platforms: linux/amd64
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_OWNER }}/axymix-logistics:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build & push nginx (React app)
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./nginx/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_OWNER }}/axymix-nginx:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: Deploy to server
+    runs-on: self-hosted
+    needs: build-and-push
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Sync compose file to server
+        run: cp docker-compose.prod.yml /opt/axymix/docker-compose.prod.yml
+
+      - name: Pull new images & restart containers
+        run: |
+          set -e
+          cd /opt/axymix
+          docker compose -f docker-compose.prod.yml pull gateway logistics-service nginx
+          docker compose -f docker-compose.prod.yml up -d --no-deps gateway logistics-service nginx portainer
+
+      - name: Run database migrations
+        run: |
+          set -e
+          cd /opt/axymix
+          echo "Waiting for gateway to be healthy..."
+          for i in $(seq 1 24); do
+            STATUS=$(docker inspect --format='{{.State.Health.Status}}' axymix-gateway 2>/dev/null || echo "unknown")
+            if [ "$STATUS" = "healthy" ]; then
+              echo "Gateway is healthy"
+              break
+            fi
+            echo "Attempt $i/24: status=${STATUS}, waiting 5s..."
+            sleep 5
+          done
+          echo "Running migrations..."
+          docker compose -f docker-compose.prod.yml exec -T gateway node database/migrate.js up
+          echo "Migrations complete"

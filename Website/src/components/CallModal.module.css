@@ -1,0 +1,243 @@
+/* ── Incoming / calling card ─────────────────────────────────────────────── */
+
+.incomingCard {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 2000;
+  background: #1e1e2e;
+  border-radius: 20px;
+  padding: 32px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-width: 260px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: 700;
+  color: #fff;
+  text-transform: uppercase;
+}
+
+.callerName {
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+  margin: 0;
+}
+
+.callType {
+  font-size: 13px;
+  color: #94a3b8;
+  margin: 0;
+}
+
+.incomingActions {
+  display: flex;
+  gap: 28px;
+  margin-top: 8px;
+}
+
+.acceptBtn,
+.rejectBtn {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s;
+}
+
+.acceptBtn:hover,
+.rejectBtn:hover { transform: scale(1.1); }
+
+.acceptBtn { background: #22c55e; color: #fff; }
+.rejectBtn { background: #ef4444; color: #fff; }
+
+/* ── Backdrop (fullscreen only) ──────────────────────────────────────────── */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  z-index: 1499;
+}
+
+/* ── Shared window shell ─────────────────────────────────────────────────── */
+
+.window {
+  position: fixed;
+  z-index: 1500;
+  background: #0f0f1a;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* Floating mode — width/height come from JS state */
+.windowFloat {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* ── Resize handles (float mode only) ───────────────────────────────────── */
+
+.resizeN  { position: absolute; top: 0;    left: 8px;  right: 8px;  height: 6px; cursor: n-resize;  z-index: 10; }
+.resizeS  { position: absolute; bottom: 0; left: 8px;  right: 8px;  height: 6px; cursor: s-resize;  z-index: 10; }
+.resizeE  { position: absolute; top: 8px;  right: 0;   bottom: 8px; width:  6px; cursor: e-resize;  z-index: 10; }
+.resizeW  { position: absolute; top: 8px;  left: 0;    bottom: 8px; width:  6px; cursor: w-resize;  z-index: 10; }
+.resizeNE { position: absolute; top: 0;    right: 0;   width: 12px; height: 12px; cursor: ne-resize; z-index: 11; }
+.resizeSE { position: absolute; bottom: 0; right: 0;   width: 12px; height: 12px; cursor: se-resize; z-index: 11; }
+.resizeSW { position: absolute; bottom: 0; left: 0;    width: 12px; height: 12px; cursor: sw-resize; z-index: 11; }
+.resizeNW { position: absolute; top: 0;    left: 0;    width: 12px; height: 12px; cursor: nw-resize; z-index: 11; }
+
+/* Fullscreen mode */
+.windowFs {
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%);
+  width: min(92vw, 1200px);
+  height: min(88vh, calc(100dvh - 32px));
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+/* Minimised pill */
+.windowMin {
+  right: 20px;
+  bottom: 20px;
+  left: auto !important;
+  top: auto !important;
+  width: auto;
+  height: auto;
+  border-radius: 40px;
+  overflow: visible;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* ── Window header ───────────────────────────────────────────────────────── */
+
+.windowHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #1a1a2e;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.windowMin .windowHeader {
+  border-bottom: none;
+  padding: 7px 10px;
+  border-radius: 40px;
+}
+
+.minAvatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.windowTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.windowControls {
+  display: flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.ctrlBtn {
+  background: rgba(255, 255, 255, 0.07);
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+
+.ctrlBtn:hover { background: rgba(255, 255, 255, 0.14); }
+
+.ctrlBtnRed {
+  background: rgba(239, 68, 68, 0.15);
+  border: none;
+  color: #ef4444;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+
+.ctrlBtnRed:hover { background: rgba(239, 68, 68, 0.28); }
+
+/* ── Room body ───────────────────────────────────────────────────────────── */
+
+.roomBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Hidden but DOM stays alive so audio keeps playing */
+.roomBodyHidden {
+  display: none;
+}
+
+/* ── Mobile: always fullscreen ───────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  .windowFloat,
+  .windowFs {
+    top: 0 !important;
+    left: 0 !important;
+    transform: none !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    border-radius: 0 !important;
+    resize: none !important;
+  }
+}

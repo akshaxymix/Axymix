@@ -1,0 +1,211 @@
+/* ── base tile ─────────────────────────────────────────────────────────────── */
+.tile {
+  position: relative;
+  overflow: hidden;
+  background: #111;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: box-shadow 0.2s ease;
+  flex-shrink: 0;
+}
+
+/* ── video track ───────────────────────────────────────────────────────────── */
+.video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  /* object-fit is set via inline style */
+}
+
+/* ── avatar (no video) ─────────────────────────────────────────────────────── */
+.avatar {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.initials {
+  font-size: clamp(12px, 4vw, 40px);
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  letter-spacing: 2px;
+  user-select: none;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── speaking glow ─────────────────────────────────────────────────────────── */
+.speakingGlow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px #2196f3;
+  animation: glowPulse 1.2s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 5;
+}
+
+@keyframes glowPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ── audio rings (avatar speaking) ────────────────────────────────────────── */
+.audioRing {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(33, 150, 243, 0.5);
+  animation: ringPulse 1.6s ease-out infinite;
+  animation-delay: 0s;
+  pointer-events: none;
+}
+
+.audioRing::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  border: 2px solid rgba(33, 150, 243, 0.35);
+  animation: ringPulse 1.6s ease-out infinite;
+  animation-delay: 0.4s;
+}
+
+.audioRing::after {
+  content: '';
+  position: absolute;
+  inset: -24px;
+  border-radius: 50%;
+  border: 2px solid rgba(33, 150, 243, 0.2);
+  animation: ringPulse 1.6s ease-out infinite;
+  animation-delay: 0.8s;
+}
+
+@keyframes ringPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+/* ── name / mic badge ──────────────────────────────────────────────────────── */
+.badge {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 24px 10px 8px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.72));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 3;
+  gap: 4px;
+}
+
+.badgeName {
+  font-size: var(--tile-badge-font-size, 13px);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.95);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1;
+}
+
+.mutedIcon {
+  color: #f87171;
+  flex-shrink: 0;
+}
+
+.activeIcon {
+  color: #4ade80;
+  flex-shrink: 0;
+  animation: activeIconPulse 1s ease-in-out infinite;
+}
+
+@keyframes activeIconPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* ── object-fit toggle button ──────────────────────────────────────────────── */
+.fitBtn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+  border: none;
+  color: white;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  padding: 0;
+  line-height: 1;
+}
+
+.tile:hover .fitBtn {
+  opacity: 1;
+}
+
+/* ── pin badge ─────────────────────────────────────────────────────────────── */
+.pinBadge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fbbf24;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+/* ── circle size ───────────────────────────────────────────────────────────── */
+.circle {
+  border-radius: 50% !important;
+}
+
+.circle .badge {
+  display: none;
+}
+
+/* ── thumbnail size ────────────────────────────────────────────────────────── */
+.thumbnail .badge {
+  padding: 12px 6px 4px;
+}
+
+.thumbnail .badgeName {
+  font-size: 11px;
+}

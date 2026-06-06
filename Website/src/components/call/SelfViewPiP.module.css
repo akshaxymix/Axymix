@@ -1,0 +1,108 @@
+/* ── pip container ─────────────────────────────────────────────────────────── */
+.pip {
+  position: absolute;
+  z-index: 20;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  cursor: grab;
+  user-select: none;
+  background: #1a1a1a;
+}
+
+.pip.dragging {
+  cursor: grabbing;
+  transition: none !important;
+}
+
+/* ── video ─────────────────────────────────────────────────────────────────── */
+.video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ── avatar fallback ───────────────────────────────────────────────────────── */
+.avatarFallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1e3a5f, #0d1f3c);
+  font-size: 32px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+  user-select: none;
+}
+
+/* ── name badge ────────────────────────────────────────────────────────────── */
+.badge {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20px 8px 6px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.72));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.badgeName {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.95);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── hidden dot ────────────────────────────────────────────────────────────── */
+.hiddenDot {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  z-index: 20;
+  transition: width 0.2s ease, height 0.2s ease, background 0.2s ease,
+    backdrop-filter 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hiddenDot:hover {
+  width: 40px;
+  height: 40px;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(4px);
+}
+
+/* ── context menu ──────────────────────────────────────────────────────────── */
+.contextMenu {
+  position: absolute;
+  background: #1e1e2e;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+  min-width: 160px;
+  z-index: 300;
+}
+
+.contextMenuItem {
+  padding: 10px 16px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.1s ease;
+}
+
+.contextMenuItem:hover {
+  background: rgba(255, 255, 255, 0.08);
+}

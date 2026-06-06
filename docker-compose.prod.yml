@@ -1,0 +1,197 @@
+# Production compose — run with:
+#   docker compose -f docker-compose.prod.yml up -d
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: axymix-postgres
+    env_file: .env.docker
+    environment:
+      POSTGRES_DB: axymix_platform
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d
+    networks:
+      - axymix-internal
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d axymix_platform"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    container_name: axymix-redis
+    command: redis-server --save 60 1 --loglevel warning
+    volumes:
+      - redis_data:/data
+    networks:
+      - axymix-internal
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  gateway:
+    image: ghcr.io/akshaxymix/axymix-gateway:latest
+    env_file:
+      - .env.docker
+      - services/gateway/.env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/axymix_platform
+      REDIS_URL: redis://redis:6379
+      LOGISTICS_SERVICE_URL: http://logistics-service:3002
+      FRONTEND_URL: https://axymix.com
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    group_add:
+      - "983"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - axymix-internal
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:3001/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  logistics-service:
+    image: ghcr.io/akshaxymix/axymix-logistics:latest
+    env_file:
+      - .env.docker
+      - services/logistics-service/.env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/logistics_db
+      REDIS_URL: redis://redis:6379
+      SERVICE_PORT: 3002
+      GATEWAY_URL: http://gateway:3001
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      gateway:
+        condition: service_healthy
+    networks:
+      - axymix-internal
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:3002/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # LiveKit WebRTC media server — handles audio/video/screenshare calls
+  livekit:
+    image: livekit/livekit-server:latest
+    container_name: axymix-livekit
+    command:
+      - "--config"
+      - "/etc/livekit.yaml"
+      - "--keys"
+      - "${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}"
+    ports:
+      - "7882:7882/udp"
+      - "7881:7881/tcp"
+      - "3478:3478/udp"
+      - "5349:5349"
+      - "30000-30100:30000-30100/udp"
+    volumes:
+      - /opt/axymix/livekit/livekit.yaml:/etc/livekit.yaml:ro
+    env_file: .env.docker
+    networks:
+      - axymix-internal
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:7880/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  # Nginx: serves built React app + proxies /api, /socket.io, and mail.axymix.com
+  nginx:
+    image: ghcr.io/akshaxymix/axymix-nginx:latest
+    container_name: axymix-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      gateway:
+        condition: service_healthy
+    networks:
+      - axymix-internal
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # Scheduled PostgreSQL backups — daily dump, 7-day retention, stored in /opt/axymix/backups
+  postgres-backup:
+    image: prodrigestivill/postgres-backup-local:15
+    container_name: axymix-postgres-backup
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: axymix_platform
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      SCHEDULE: "@daily"          # runs at midnight UTC — change to e.g. "0 2 * * *" for 2am
+      BACKUP_KEEP_DAYS: 7
+      BACKUP_KEEP_WEEKS: 4
+      BACKUP_KEEP_MONTHS: 6
+      HEALTHCHECK_PORT: 8080
+    volumes:
+      - /opt/axymix/backups:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - axymix-internal
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080 || exit 1"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+
+  # Portainer — Docker management UI, accessible at axymix.com/portainer/
+  portainer:
+    image: portainer/portainer-ce:2.21.5
+    container_name: axymix-portainer
+    command: --base-url /portainer
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    networks:
+      - axymix-internal
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+  portainer_data:
+
+networks:
+  axymix-internal:
+    driver: bridge
+    # Not exposed — only Nginx has host ports 80/443

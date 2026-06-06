@@ -1,0 +1,117 @@
+/* ── outer wrapper ─────────────────────────────────────────────────────────── */
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: #0f0f1a;
+  overflow: hidden;
+}
+
+/* ── empty state ───────────────────────────────────────────────────────────── */
+.empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 15px;
+}
+
+/* ── main grid ─────────────────────────────────────────────────────────────── */
+.grid {
+  flex: 1;
+  width: 100%;
+  /* height driven by flex; rows/cols set inline */
+  display: grid;
+  gap: var(--gap, 8px);
+  padding: 16px;
+  box-sizing: border-box;
+  background: #0f0f1a;
+  /* CSS vars for badge font size propagated to Tile */
+}
+
+/* ── individual cell ───────────────────────────────────────────────────────── */
+.tile {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* ── overflow badge ────────────────────────────────────────────────────────── */
+.overflowBadge {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ── audio pod strip ───────────────────────────────────────────────────────── */
+.audioPod {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.audioPodItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.audioPodCircle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: white;
+  position: relative;
+  cursor: default;
+  flex-shrink: 0;
+  transition: box-shadow 0.2s ease;
+}
+
+.audioPodLabel {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.5);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 48px;
+}
+
+.audioPodSpeaking {
+  box-shadow: 0 0 0 2px #2196f3;
+  animation: glowPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes glowPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}

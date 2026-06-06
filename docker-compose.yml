@@ -1,0 +1,141 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: axymix-postgres
+    env_file: .env.docker
+    environment:
+      POSTGRES_DB: axymix_platform
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d
+    networks:
+      - axymix-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d axymix_platform"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    container_name: axymix-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - axymix-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  gateway:
+    build:
+      context: ./services/gateway
+      dockerfile: Dockerfile
+    container_name: axymix-gateway
+    ports:
+      - "3001:3001"
+    env_file:
+      - .env.docker
+      - services/gateway/.env
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/axymix_platform
+      REDIS_URL: redis://redis:6379
+      LOGISTICS_SERVICE_URL: http://axymix-logistics:3002
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - axymix-network
+    volumes:
+      - ./services/gateway:/app
+      - /app/node_modules
+      - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:3001/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  logistics-service:
+    build:
+      context: ./services/logistics-service
+      dockerfile: Dockerfile
+    container_name: axymix-logistics
+    ports:
+      - "3002:3002"
+    env_file:
+      - .env.docker
+      - services/logistics-service/.env
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/logistics_db
+      REDIS_URL: redis://redis:6379
+      SERVICE_NAME: logistics-service
+      SERVICE_PORT: 3002
+      GATEWAY_URL: http://axymix-gateway:3001
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      gateway:
+        condition: service_healthy
+    networks:
+      - axymix-network
+    volumes:
+      - ./services/logistics-service:/app
+      - /app/node_modules
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:3002/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  website:
+    build:
+      context: ./Website
+      dockerfile: Dockerfile
+    container_name: axymix-website
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_URL: http://localhost:3001
+    depends_on:
+      gateway:
+        condition: service_healthy
+    networks:
+      - axymix-network
+    volumes:
+      - ./Website:/app
+      - /app/node_modules
+
+  portainer:
+    image: portainer/portainer-ce:2.21.5
+    container_name: axymix-portainer
+    restart: unless-stopped
+    command: --base-url /portainer
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    networks:
+      - axymix-network
+
+volumes:
+  postgres_data:
+  portainer_data:
+
+networks:
+  axymix-network:
+    driver: bridge

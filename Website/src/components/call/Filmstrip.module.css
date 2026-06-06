@@ -1,0 +1,127 @@
+.filmstrip {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  background: rgba(0, 0, 0, 0.3);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  flex-shrink: 0;
+  height: 100px;
+}
+
+.scrollContainer {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  align-items: center;
+  padding: 5px 12px;
+  width: 100%;
+}
+
+.scrollContainer::-webkit-scrollbar {
+  display: none;
+}
+
+.thumb {
+  width: 160px;
+  height: 90px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+  border: 2px solid transparent;
+  transition: border-color 0.15s;
+}
+
+.thumb:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.activeThumb {
+  border-color: #2196f3 !important;
+}
+
+.selfThumb {
+  border-color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.pinOverlay {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 20px;
+  height: 20px;
+  background: rgba(255, 193, 7, 0.85);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #000;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.faderLeft {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40px;
+  pointer-events: none;
+  z-index: 5;
+  background: linear-gradient(to right, rgba(15, 15, 26, 0.9), transparent);
+}
+
+.faderRight {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 40px;
+  pointer-events: none;
+  z-index: 5;
+  background: linear-gradient(to left, rgba(15, 15, 26, 0.9), transparent);
+}
+
+.navBtn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  border: none;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  opacity: 0;
+  transition: opacity 0.2s;
+  font-size: 20px;
+  line-height: 1;
+  padding: 0;
+}
+
+.filmstrip:hover .navBtn {
+  opacity: 1;
+}
+
+.navBtn:hover {
+  background: rgba(0, 0, 0, 0.85);
+}
+
+.navLeft {
+  left: 6px;
+}
+
+.navRight {
+  right: 6px;
+}
